@@ -23,8 +23,11 @@ const captions=['Масла','Косметика','Гликоли','Пласти
 const examples=['поликор','polikarbonat','gjkbrfh,jyfn'];
 function feature(kind){
  switch(kind){
+ case 'diploma':return '<div class="personal"><span>Шоколатье</span><i></i><span>Резервная копия</span></div>';
+ case 'sister':return '<div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
+ case 'soundcheck':return '<div class="waveform" aria-hidden="true">'+Array.from({length:65},(_,j)=>'<i style="height:'+(4+62*Math.pow(Math.sin(j*.55),2)*Math.exp(-((j%22)/7)))+'px"></i>').join('')+'</div>';
  case 'pasta':return '<div class="ingredients"><span>Спагетти</span><span>Фетакса</span><span>Черри</span><span>Базилик</span></div>';
- case 'cinema':return '<div class="hall" aria-hidden="true">'+Array.from({length:44},(_,i)=>'<i class="'+([26,27].includes(i)?'seat':'')+'"></i>').join('')+'</div>';
+ case 'cinema':return '<div class="hall" aria-hidden="true">'+Array.from({length:44},(_,i)=>'<i class="'+([26,27,28].includes(i)?'seat':'')+'"></i>').join('')+'</div>';
  case 'shop':return '<div class="audit"><div><strong>79</strong>страниц проверено</div><div><strong>213</strong>адресов изображений</div></div>';
  case 'checkout':return '<div class="flow">Корзина<i></i>Письмо<i></i>Телефон</div>';
  case 'sales':return '<div class="audit"><div><strong>10</strong>покупок 1–7 декабря</div><div><strong>5</strong>покупок 8–14 декабря</div></div>';
@@ -45,12 +48,12 @@ function chapters(){
 function show(i){
 const before=pos;
 pos=Math.min(N-1,Math.max(i,0));let [label,title,copy,kind,right,why]=stories[pos],q=Array.isArray(kind),done=pos in answers;
-let s='<small>'+label+'</small><h2 class="'+(kind==='big'?'big':'')+'">'+title+'</h2>';
+let s='<small>'+label+'</small><h2 class="'+(kind==='big'?'big':kind==='end'?'ending':'')+'">'+title+'</h2>';
 if(!pos)s='<h1>'+title+'</h1><button class="cta" id="start">'+icon('play')+'Смотреть итоги</button>';
 else if(kind==='end'){
 s+='<p>'+copy+'</p><small>Верных ответов — '+Object.keys(answers).filter(j=>answers[j]===stories[j][4]).length+' из '+stories.filter(x=>Array.isArray(x[3])).length+'</small><div class="actions"><button class="cta" id="card">Открытка года</button><button class="opt" id="again">Сначала</button></div>'
 }else{
-if(kind==='totals')s+=totals()+'<button class="cta" id="gallery">Смотреть сайты</button><small>Нажми на число, чтобы открыть список</small>';
+if(kind==='totals')s+=totals()+'<div class="actions"><button class="cta" id="gallery">Смотреть сайты</button><button class="opt" id="worklog">Другие работы</button></div><small>Нажми на число, чтобы открыть список</small>';
 if(kind==='pair')s+='<div class="duo">'+right.map(i=>siteLink(sites.find(row=>row[0]===i))).join('')+'</div><button class="opt" id="gallery">Все сайты</button>';
 if(kind==='project')s='<div class="summary">'+s+'<p>'+copy+'</p><button class="opt" id="gallery">Все сайты</button></div>'+siteLink(sites.find(row=>row[0]===right));
 if(kind==='campaigns')s+='<button class="opt" data-metric="3">Кампании по проектам</button>';
@@ -79,6 +82,7 @@ for(let [s,y,z] of [['ChatGPT   /   Wrapped 2026',110,36],['Алишер',640,11
 let src=b.toDataURL();modal('<img alt="Открытка с итогами года" src="'+src+'"><a href="'+src+'" download="Alisher-2026.png">Скачать PNG</a>')}
 document.onclick=e=>{let b=e.target.closest('button');if(!b)return;
 if(b.id==='adinfo'){modal("<h3>Как считали</h3><p>По 21 кампании есть строки Директа с момента запуска до сверки 29 декабря. В них 205 021 ₽ расходов, 910 311 показов и 29 877 кликов.</p><details class=\"adnote\"><summary>Ещё 4 кампании с частичными данными</summary><p>SHTOX, Поиск и РСЯ — 4–25 ноября и 1–14 декабря. В декабре показы известны только за 9 и 10 число.</p><p>БДСЗ — 26–30 октября. ВЕЗЕН — расходы из декабрьского отчёта и клики с запуска по 29 декабря. Показов нет.</p></details><details class=\"adnote\"><summary>Почему нет итога по всем 27</summary><p>У М-Металла нельзя отделить расходы одной кампании от общей статистики. У САЙТОЖИВИ в отчёте есть только описание работ. Пропуски не заменяли нулями.</p><p>Сумма расходов приблизительная. В отчётах по-разному учтён НДС, часть сумм округлена. Недельные лимиты исключены.</p></details><details class=\"adnote\"><summary>Что известно о заявках</summary><p>21 декабря подтверждена одна заявка из Директа по форме на странице EI 90. Годовой итог неизвестен. Покупки, клики по телефону, переходы к записи и тестовые отправки в число заявок не включали.</p></details>");return}
+if(b.id==='worklog'){modal('<h3>Другие работы за год</h3>'+moreWork.map(([l,t,c])=>'<details class="adnote extra"><summary>'+l+' · '+t+'</summary><p>'+c+'</p></details>').join(''));return}
 if(b.id==='motion'){moving=!moving;motion();return}
 if(b.id==='chapters'){chapters();return}
 if(b.dataset.art!=null){let j=+b.dataset.art;modal('<h3>'+captions[j]+'</h3><img alt="'+captions[j]+'" src="sites/'+art[j]+'.png">');return}
