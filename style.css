@@ -96,3 +96,12 @@ header{justify-content:space-between;gap:12px}body>canvas{contain:strict}.art im
 .adgrid div{display:grid;align-content:center;gap:5px;padding:clamp(12px,2.4vh,30px) 2px;background:#060c22ef;color:#bed3fc;font-size:clamp(14px,1.3vw,19px)}
 .adgrid b{font-size:clamp(20px,4vw,48px);font-weight:500;line-height:1.15;letter-spacing:-.04em;color:white}.adgrid div:last-child b{color:#b4c3df;font-size:clamp(18px,3vw,34px)}
 @media(max-width:370px){.adgrid b{font-size:18px}}
+
+.ingredients,.film{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+.ingredients span,.film{border:1px solid #ffffff44;border-radius:28px;padding:10px 18px;background:#0b1229cc}
+.ingredients span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#ffcb6b}
+.ingredients span:nth-child(2):before{background:white}.ingredients span:nth-child(3):before{background:#ff7964}.ingredients span:last-child:before{background:#78dfa2}
+.hall{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;width:min(78vw,360px);padding-top:22px;border-top:3px solid #b2d8ff;border-radius:40% 40% 0 0}
+.hall i{aspect-ratio:1.15;background:#657abe80;border-radius:5px 5px 3px 3px;border-bottom:3px solid #c6d6ff55}
+.hall .seat{background:#a4ebff;box-shadow:0 0 18px #42aaff}
+.film i{width:64px;height:18px;background:repeating-linear-gradient(90deg,#91cdff 0 2px,transparent 2px 5px);clip-path:polygon(0 38%,12% 18%,25% 35%,42% 0,62% 41%,83% 10%,100% 35%,100% 65%,83% 90%,62% 59%,42% 100%,25% 65%,12% 82%,0 62%)}

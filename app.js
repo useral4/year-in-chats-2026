@@ -23,8 +23,13 @@ const captions=['Масла','Косметика','Гликоли','Пласти
 const examples=['поликор','polikarbonat','gjkbrfh,jyfn'];
 function feature(kind){
  switch(kind){
- case 'adResults':return '<div class="adgrid"><div><b>≈ 221 528 ₽</b>расходы</div><div><b>469 009</b>показы</div><div><b>16 731</b>клики</div><div><b>Нет данных</b>заявки из рекламы</div></div><button class="opt" id="adinfo">Как считали</button>';
- case 'robot':return '<div class="machine"><b>ГРОМ</b><img alt="Робот-разрушитель ГРОМ" src="sites/robot.webp"></div>';
+ case 'pasta':return '<div class="ingredients"><span>Спагетти</span><span>Фетакса</span><span>Черри</span><span>Базилик</span></div>';
+ case 'cinema':return '<div class="hall" aria-hidden="true">'+Array.from({length:44},(_,i)=>'<i class="'+([26,27].includes(i)?'seat':'')+'"></i>').join('')+'</div>';
+ case 'shop':return '<div class="audit"><div><strong>79</strong>страниц проверено</div><div><strong>213</strong>адресов изображений</div></div>';
+ case 'checkout':return '<div class="flow">Корзина<i></i>Письмо<i></i>Телефон</div>';
+ case 'sales':return '<div class="audit"><div><strong>10</strong>покупок 1–7 декабря</div><div><strong>5</strong>покупок 8–14 декабря</div></div>';
+ case 'reels':return '<div class="film">9 × 16 <i></i> 60 кадров/с</div>';
+ case 'adResults':return '<div class="adgrid"><div><b>≈ 412 043 ₽</b>расходы</div><div><b>1 201 248</b>показы</div><div><b>46 053</b>клики</div><div><b>Нет данных</b>заявки из рекламы</div></div><button class="opt" id="adinfo">Как считали</button>';
  case 'audit':return '<div class="audit">'+[['1 700','проверено напрямую'],['2 601','по журналу сервера'],['2','ошибки 404']].map(([n,t])=>'<div><strong>'+n+'</strong>'+t+'</div>').join('')+'</div>';
  case 'art':return '<div class="art">'+art.map((v,j)=>'<button data-art="'+j+'" aria-label="Увеличить макет. '+captions[j]+'"><img alt="'+captions[j]+'" src="sites/'+v+'.png"></button>').join('')+'</div>';
  case 'flow':return '<div class="flow">Форма <i></i> Проверка <i></i> Цель в Директе</div>';
@@ -52,11 +57,11 @@ if(kind==='campaigns')s+='<button class="opt" data-metric="3">Кампании �
 if(kind==='hours')s+='<div class="clock"><output>'+hourText(12)+'</output><div class="bars">'+hours.map((n,j)=>'<button data-hour="'+j+'" class="'+(j===12?'selected':'')+'" aria-label="'+hourText(j)+'"><i style="height:'+Math.max(2,n/602*100)+'%"></i></button>').join('')+'</div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>';
 if(kind==='chart')s+='<div id="chart">'+monthly.map((n,j)=>'<div>'+n+'<b style="height:'+Math.max(2,n/782*13)+'vh"></b>'+['Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][j]+'</div>').join('')+'</div>';
 if(kind!=='project'&&(done||copy))s+='<p>'+(done?why:copy)+'</p>';
-if(kind==='robot'||kind==='art')s='<div class="summary">'+s+'</div>'+feature(kind);
+if(kind==='art')s='<div class="summary">'+s+'</div>'+feature(kind);
 else s+=feature(kind);
 if(q)s+='<div class="actions">'+kind.map((v,j)=>'<button data-answer="'+j+'" class="opt '+(done?(j===right?'good':answers[pos]===j?'bad':''):'')+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>'+(done?'<button class="cta" id="go">'+(answers[pos]===right?'Верно! Дальше':'Дальше')+'</button>':'');
 if(kind==='chart')s+='<button data-info><u>Как считали</u></button>'}
-main.innerHTML='<article class="'+(['robot','project','art'].includes(kind)?'showcase':'')+'">'+s+'</article>';if(!pos)main.firstElementChild.prepend(sphere);main.scrollTop=0;
+main.innerHTML='<article class="'+(['project','art'].includes(kind)?'showcase':'')+'">'+s+'</article>';if(!pos)main.firstElementChild.prepend(sphere);main.scrollTop=0;
 if(before!==pos&&!reduced.matches&&moving){
  const slide=main.firstElementChild,dir=Math.sign(pos-before);
  slide.animate([{opacity:0,transform:'translate3d('+dir*26+'px,8px,0)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.72,.24,1)'});
@@ -73,7 +78,7 @@ let b=document.createElement('canvas');b.width=1080;b.height=1440;let c=b.getCon
 for(let [s,y,z] of [['ChatGPT   /   Wrapped 2026',110,36],['Алишер',640,112],[portfolio.length+'+ проектов',790,85],[builds.length+'+ сайтов с нуля',914,48],[moves.length+'+ переносов сайтов',1000,48],['Вёл '+adCount+' рекламных кампаний',1086,48],['По данным CRM и переписок за 2026 год',1320,32]]){c.font=z+'px Arial';c.fillStyle=z>45?'white':'#bed6ff';c.fillText(s,540,y)}
 let src=b.toDataURL();modal('<img alt="Открытка с итогами года" src="'+src+'"><a href="'+src+'" download="Alisher-2026.png">Скачать PNG</a>')}
 document.onclick=e=>{let b=e.target.closest('button');if(!b)return;
-if(b.id==='adinfo'){modal('<h3>Какие данные вошли</h3><p>БДСЗ — 26–30 октября. SHTOX — 4–25 ноября и 1–14 декабря. ВЕЗЕН — декабрьский отчёт после запуска 22 декабря.</p><p>За декабрь у SHTOX известны показы за 9 и 10 декабря. У ВЕЗЕН учтены только расходы и клики. Сравнивать показатели между собой как единую воронку нельзя.</p><p>Расходы взяты из отчётов без пересчёта НДС. Недельные лимиты исключены. Заявки по всем кампаниям подтвердить не удалось. Покупки, клики по телефону и переходы к записи учитываются отдельно.</p>');return}
+if(b.id==='adinfo'){modal('<h3>Что вошло в сводку</h3><p>На 29 декабря в Директе сверены 16 кампаний с расходами за 2026 год по четырём направлениям — VISCIN, Evergreen, ПожароФ и косметология. В этой части выборки 190 514 ₽ расходов, 732 239 показов и 28 698 кликов.</p><p>Дополнительно учтены БДСЗ за 26–30 октября, SHTOX за 4–25 ноября и 1–14 декабря, ВЕЗЕН с 22 декабря. За декабрь у SHTOX есть показы за 9 и 10 декабря. У ВЕЗЕН расходы взяты из более раннего отчёта, а клики — из кабинета.</p><p>Суммы округлены, НДС в источниках указан по-разному. Лимиты исключены. Общего числа заявок нет. Покупки, переходы к записи и клики по телефону в заявки не переводились.</p>');return}
 if(b.id==='motion'){moving=!moving;motion();return}
 if(b.id==='chapters'){chapters();return}
 if(b.dataset.art!=null){let j=+b.dataset.art;modal('<h3>'+captions[j]+'</h3><img alt="'+captions[j]+'" src="sites/'+art[j]+'.png">');return}
