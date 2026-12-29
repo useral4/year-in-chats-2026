@@ -1,5 +1,5 @@
 const hours=[74,46,26,8,0,0,0,0,8,27,73,290,602,502,464,398,415,417,180,57,49,83,109,100];
-function hourText(j){return String(j).padStart(2,'0')+':00 – '+String(j+1).padStart(2,'0')+':00 · сообщений за год — '+hours[j]}
+function hourText(j){return String(j).padStart(2,'0')+':00 – '+String(j+1).padStart(2,'0')+':00 · сообщений за период — '+hours[j]}
 const $=q=>document.querySelector(q),main=$('main'),dlg=$('dialog'),sec=$('section'),music=$('audio'),N=stories.length;
 let pos=0,answers={};
 const icons={play:'M7 4L20 12 7 20Z',next:'M9 5L16 12 9 19',prev:'M15 5L8 12 15 19',mute:'M3 9H7L12 5V19L7 15H3ZM16 10L21 15M21 10L16 15',sound:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18'};
@@ -21,17 +21,36 @@ dlg.addEventListener('close',motion);
 const art=['oils','cosmetics','glycols','plasticizers','paint','wholesale'];
 const captions=['Масла','Косметика','Гликоли','Пластификаторы','Краски','Оптовые поставки'];
 const examples=['поликор','polikarbonat','gjkbrfh,jyfn'];
+const monthNames=['Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const personalStats=(items)=>'<div class="facts">'+items.map(([v,label])=>'<div><b>'+v+'</b><span>'+label+'</span></div>').join('')+'</div>';
+function monthText(i){return monthNames[i]+' · '+monthly[i]+' из 3 928 сообщений · '+(100*monthly[i]/3928).toFixed(1).replace('.',',')+'%'}
+function monthChart(){
+ return '<div class="months"><output aria-live="polite">'+monthText(3)+'</output><div class="monthly">'+monthly.map((n,i)=>'<button data-month="'+i+'" aria-pressed="'+(i===3)+'" aria-label="'+monthText(i)+'"><span>'+n+'</span><i style="height:'+Math.max(2,n/782*70)+'%"></i>'+monthNames[i].slice(0,3)+'</button>').join('')+'</div></div>'
+}
+function localCalendar(i){
+ const start=Date.UTC(2026,5+i,1),offset=(new Date(start).getUTCDay()+6)%7,days=localStarts.slice((start-Date.UTC(2026,5,1))/86400000,(Date.UTC(2026,6+i,1)-Date.UTC(2026,5,1))/86400000);
+ return '<div class="calnav">'+monthNames.slice(1).map((m,j)=>'<button data-cal="'+j+'" aria-pressed="'+(j===i)+'">'+m.slice(0,3)+'</button>').join('')+'</div><div class="caldays">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat(offset)+days.map((n,j)=>'<span class="lv'+n+'" title="Новых чатов — '+n+'" aria-label="'+(j+1)+', новых чатов — '+n+'">'+(j+1)+'</span>').join('')+'</div><output aria-live="polite">'+monthNames[i+1]+' · новых чатов — '+days.reduce((a,b)=>a+b,0)+' · дней с новыми чатами — '+days.filter(Boolean).length+'</output>';
+}
+function distribution(){
+ return '<div class="depth">'+depthCounts.map((n,i)=>'<div><span>'+['1','2–4','5–9','10–29','30+'][i]+'</span><i style="--width:'+n/Math.max(...depthCounts)*100+'%"></i><strong>'+n+'</strong></div>').join('')+'</div>'
+}
+
 function feature(kind){
  switch(kind){
+ case 'overview':return personalStats([['157','чатов'],['176','активных дней'],['22,3','сообщения за активный день']]);
+ case 'chart':return monthChart();
+ case 'calendar':return '<div class="calendar">'+localCalendar(6)+'</div>';
+ case 'depth':return '<div><small>Сообщений в чате / число чатов</small>'+distribution()+'</div>';
+ case 'crm':return personalStats([['72','5–31 октября'],['134','ноябрь'],['76','1–14 декабря']]);
+ case 'streak':return '<div class="streakline" aria-hidden="true">'+Array.from({length:48},(_,j)=>'<i style="--j:'+j+'"></i>').join('')+'</div>';
+ case 'phrases':return personalStats([['173','Продолжи'],['25','Да'],['8','Готово']]);
  case 'diploma':return '<div class="personal"><span>Шоколатье</span><i></i><span>Резервная копия</span></div>';
- case 'sister':return '<div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
  case 'soundcheck':return '<div class="waveform" aria-hidden="true">'+Array.from({length:65},(_,j)=>'<i style="height:'+(4+62*Math.pow(Math.sin(j*.55),2)*Math.exp(-((j%22)/7)))+'px"></i>').join('')+'</div>';
  case 'pasta':return '<div class="ingredients"><span>Спагетти</span><span>Фетакса</span><span>Черри</span><span>Базилик</span></div>';
  case 'cinema':return '<div class="hall" aria-hidden="true">'+Array.from({length:44},(_,i)=>'<i class="'+([26,27,28].includes(i)?'seat':'')+'"></i>').join('')+'</div>';
  case 'shop':return '<div class="audit"><div><strong>79</strong>страниц проверено</div><div><strong>213</strong>адресов изображений</div></div>';
  case 'checkout':return '<div class="flow">Корзина<i></i>Письмо<i></i>Телефон</div>';
  case 'sales':return '<div class="audit"><div><strong>10</strong>покупок 1–7 декабря</div><div><strong>5</strong>покупок 8–14 декабря</div></div>';
- case 'reels':return '<div class="film">9 × 16 <i></i> 60 кадров/с</div>';
  case 'adResults':return '<div class="adgrid"><div><b>≈ 426 549 ₽</b>расходы · 25 кампаний</div><div><b>1 379 320</b>показы · 24 кампании</div><div><b>47 232</b>клики · 25 кампаний</div><div><b>Не менее 1</b>заявки из рекламы</div></div><button class="opt" id="adinfo">Как считали</button>';
  case 'audit':return '<div class="audit">'+[['1 700','проверено напрямую'],['2 601','по журналу сервера'],['2','ошибки 404']].map(([n,t])=>'<div><strong>'+n+'</strong>'+t+'</div>').join('')+'</div>';
  case 'art':return '<div class="art">'+art.map((v,j)=>'<button data-art="'+j+'" aria-label="Увеличить макет. '+captions[j]+'"><img alt="'+captions[j]+'" src="sites/'+v+'.png"></button>').join('')+'</div>';
@@ -48,7 +67,7 @@ function chapters(){
 function show(i){
 const before=pos;
 pos=Math.min(N-1,Math.max(i,0));let [label,title,copy,kind,right,why]=stories[pos],q=Array.isArray(kind),done=pos in answers;
-let s='<small>'+label+'</small><h2 class="'+(kind==='big'?'big':kind==='end'?'ending':'')+'">'+title+'</h2>';
+let s='<small>'+label+'</small><h2 class="'+(kind==='streak'?'big':kind==='end'?'ending':'')+'">'+title+'</h2>';
 if(!pos)s='<h1>'+title+'</h1><button class="cta" id="start">'+icon('play')+'Смотреть итоги</button>';
 else if(kind==='end'){
 s+='<p>'+copy+'</p><small>Верных ответов — '+Object.keys(answers).filter(j=>answers[j]===stories[j][4]).length+' из '+stories.filter(x=>Array.isArray(x[3])).length+'</small><div class="actions"><button class="cta" id="card">Открытка года</button><button class="opt" id="again">Сначала</button></div>'
@@ -57,13 +76,13 @@ if(kind==='totals')s+=totals()+'<div class="actions"><button class="cta" id="gal
 if(kind==='pair')s+='<div class="duo">'+right.map(i=>siteLink(sites.find(row=>row[0]===i))).join('')+'</div><button class="opt" id="gallery">Все сайты</button>';
 if(kind==='project')s='<div class="summary">'+s+'<p>'+copy+'</p><button class="opt" id="gallery">Все сайты</button></div>'+siteLink(sites.find(row=>row[0]===right));
 if(kind==='campaigns')s+='<button class="opt" data-metric="3">Кампании по проектам</button>';
-if(kind==='hours')s+='<div class="clock"><output>'+hourText(12)+'</output><div class="bars">'+hours.map((n,j)=>'<button data-hour="'+j+'" class="'+(j===12?'selected':'')+'" aria-label="'+hourText(j)+'"><i style="height:'+Math.max(2,n/602*100)+'%"></i></button>').join('')+'</div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>';
-if(kind==='chart')s+='<div id="chart">'+monthly.map((n,j)=>'<div>'+n+'<b style="height:'+Math.max(2,n/782*13)+'vh"></b>'+['Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'][j]+'</div>').join('')+'</div>';
+if(kind==='hours')s+='<div class="clock"><output>'+hourText(12)+'</output><div class="bars">'+hours.map((n,j)=>'<button data-hour="'+j+'" class="'+(j===12?'selected':'')+'" aria-label="'+hourText(j)+'"><i style="height:'+n/602*100+'%"></i></button>').join('')+'</div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>';
+
 if(kind!=='project'&&(done||copy))s+='<p>'+(done?why:copy)+'</p>';
 if(kind==='art')s='<div class="summary">'+s+'</div>'+feature(kind);
 else s+=feature(kind);
 if(q)s+='<div class="actions">'+kind.map((v,j)=>'<button data-answer="'+j+'" class="opt '+(done?(j===right?'good':answers[pos]===j?'bad':''):'')+'" '+(done?'disabled':'')+'>'+v+'</button>').join('')+'</div>'+(done?'<button class="cta" id="go">'+(answers[pos]===right?'Верно! Дальше':'Дальше')+'</button>':'');
-if(kind==='chart')s+='<button data-info><u>Как считали</u></button>'}
+if(['chart','calendar','depth','overview','hours','phrases'].includes(kind))s+='<button data-info><u>Как считали</u></button>'}
 main.innerHTML='<article class="'+(['project','art'].includes(kind)?'showcase':'')+'">'+s+'</article>';if(!pos)main.firstElementChild.prepend(sphere);main.scrollTop=0;
 if(before!==pos&&!reduced.matches&&moving){
  const slide=main.firstElementChild,dir=Math.sign(pos-before);
@@ -75,7 +94,7 @@ $('#prev').disabled=!pos;$('#next').disabled=pos===N-1;
 for(const [j,b] of dots.entries())b.classList.toggle('on',j===pos)}
 const dots=stories.map(([l,t],j)=>{const b=document.createElement('button');b.dataset.index=j;b.setAttribute('aria-label',l+' · '+t);$('#dots').append(b);return b});
 function modal(html){sec.innerHTML=html;dlg.showModal();motion();dlg.scrollTop=0}
-function info(){modal('<h3>Как считали</h3><p>Графики, серия дней и викторина основаны на исходной выборке ноутбука. В ней 157 локальных чатов Codex с 21 мая по 28 декабря 2026 года. Данные этого компьютера дополняют истории проектов. Время московское. За январь–апрель данных нет.</p><p>Служебные записи и одинаковые сообщения в одну секунду исключены. Для викторины считали только ответы из одного слова.</p>')}
+function info(){modal('<h3>Как считали</h3><p>Ноутбук. Из исходных итогов взяты 157 чатов Codex с 21 мая по 28 декабря 2026 года. В них 3 928 сообщений за 176 активных дней. Время московское. Служебные записи и одинаковые сообщения в одну секунду исключены.</p><p>Этот компьютер. В 75 локальных чатах, созданных с 8 июня по 28 декабря, найдено 953 пользовательских сообщения по уникальным идентификаторам внутри чата. Включён архив. Ответы Codex и действия инструментов исключены.</p><p>Календарь показывает даты создания чатов по Москве. Если в какой-то день ты продолжал старый диалог, он не отмечен как новый. Итоги двух устройств не складывались.</p>')}
 function card(){
 let b=document.createElement('canvas');b.width=1080;b.height=1440;let c=b.getContext('2d');c.fillStyle='#020412';c.fillRect(0,0,1080,1440);c.drawImage(sky,0,0,1080,1440);c.drawImage(back,0,0,1080,1440);c.drawImage(sphere,395,195,290,290);c.textAlign='center';
 for(let [s,y,z] of [['ChatGPT   /   Wrapped 2026',110,36],['Алишер',640,112],[portfolio.length+'+ проектов',790,85],[builds.length+'+ сайтов с нуля',914,48],[moves.length+'+ переносов сайтов',1000,48],[adCount+' кампаний в '+Object.keys(ads).length+' проектах',1086,48],['По данным CRM и переписок за 2026 год',1320,32]]){c.font=z+'px Arial';c.fillStyle=z>45?'white':'#bed6ff';c.fillText(s,540,y)}
@@ -88,6 +107,8 @@ if(b.id==='chapters'){chapters();return}
 if(b.dataset.art!=null){let j=+b.dataset.art;modal('<h3>'+captions[j]+'</h3><img alt="'+captions[j]+'" src="sites/'+art[j]+'.png">');return}
 if(b.dataset.query!=null){document.querySelectorAll('[data-query]').forEach(x=>x.classList.toggle('good',x===b));$('#result').textContent='«'+examples[+b.dataset.query]+'» — поликарбонат';return}
 if(b.dataset.metric!=null){breakdown(+b.dataset.metric);return}
+if(b.dataset.month!=null){document.querySelectorAll('[data-month]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('.months output').textContent=monthText(+b.dataset.month);return}
+if(b.dataset.cal!=null){$('.calendar').innerHTML=localCalendar(+b.dataset.cal);$('.calendar [aria-pressed=true]').focus({preventScroll:true});return}
 if(b.dataset.hour!=null){$('.bars .selected').classList.remove('selected');b.classList.add('selected');$('output').textContent=hourText(+b.dataset.hour);return}
 if(b.dataset.index!=null){dlg.close();show(+b.dataset.index);return}
 if(b.dataset.answer!=null){answers[pos]=+b.dataset.answer;show(pos);return}
